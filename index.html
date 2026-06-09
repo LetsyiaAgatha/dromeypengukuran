@@ -1,0 +1,2494 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Aplikasi Evaluasi Kualitas Perangkat Lunak CISePOS berbasis Dromey Quality Model dengan antarmuka modern bertema ungu lilac.">
+  <title>Evaluasi Kualitas CISePOS - Dromey Quality Model</title>
+  
+  <!-- Google Fonts: Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* ==========================================================================
+       RESET & BASE STYLES (Lilac Theme)
+       ========================================================================== */
+    :root {
+      --primary: #8b5cf6; /* Lilac / Violet-500 */
+      --primary-hover: #7c3aed; /* Violet-600 */
+      --primary-light: #f5f3ff; /* Violet-50 */
+      --primary-dark: #4c1d95; /* Violet-900 */
+      --secondary: #6366f1; /* Indigo-500 */
+      --accent: #d8b4fe; /* Pastel Lilac / Violet-300 */
+      --accent-dark: #6d28d9; /* Violet-700 */
+      --bg-main: #faf8ff; /* Very soft lavender white */
+      --bg-card: #ffffff;
+      --text-main: #1e1b4b; /* Deep Indigo / Navy (High Contrast) */
+      --text-muted: #6b7280;
+      --border-color: #f3e8ff; /* Light lavender border */
+      
+      /* Likert Colors */
+      --color-likert-1: #ef4444; /* Sangat Buruk */
+      --color-likert-2: #f97316; /* Buruk */
+      --color-likert-3: #f59e0b; /* Cukup */
+      --color-likert-4: #3b82f6; /* Baik */
+      --color-likert-5: #10b981; /* Sangat Baik */
+      
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      --shadow-md: 0 4px 6px -1px rgb(139 92 246 / 0.08), 0 2px 4px -2px rgb(139 92 246 / 0.08);
+      --shadow-lg: 0 10px 15px -3px rgb(139 92 246 / 0.1), 0 4px 6px -4px rgb(139 92 246 / 0.1);
+      --shadow-xl: 0 20px 25px -5px rgb(139 92 246 / 0.12), 0 8px 10px -6px rgb(139 92 246 / 0.12);
+      
+      --transition-fast: 0.15s ease;
+      --transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      --border-radius: 12px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 5rem;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    /* ==========================================================================
+       HEADER & HERO
+       ========================================================================== */
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary), var(--secondary));
+      color: white;
+      padding: 3.5rem 0 5rem 0;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: -3rem;
+      z-index: 1;
+    }
+
+    header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -20%;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 70%);
+      pointer-events: none;
+    }
+
+    header::after {
+      content: '';
+      position: absolute;
+      bottom: -30%;
+      left: -10%;
+      width: 400px;
+      height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(216, 180, 254, 0.2) 0%, rgba(255,255,255,0) 60%);
+      pointer-events: none;
+    }
+
+    .header-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+    }
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background-color: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0.5rem 1.2rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 1.5rem;
+      backdrop-filter: blur(4px);
+      letter-spacing: 0.5px;
+    }
+
+    .header-title {
+      font-size: 2.25rem;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 1rem;
+      letter-spacing: -0.5px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .header-subtitle {
+      font-size: 1.1rem;
+      font-weight: 300;
+      color: rgba(255, 255, 255, 0.9);
+      max-width: 750px;
+      margin: 0 auto;
+    }
+
+    /* ==========================================================================
+       MAIN CONTENT LAYOUT
+       ========================================================================== */
+    .app-layout {
+      position: relative;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    @media (min-width: 1024px) {
+      .app-layout {
+        grid-template-columns: 320px 1fr;
+      }
+    }
+
+    /* ==========================================================================
+       SIDEBAR & STICKY TRACKER
+       ========================================================================== */
+    .sidebar-wrapper {
+      position: relative;
+    }
+
+    .sticky-sidebar {
+      position: sticky;
+      top: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border-radius: var(--border-radius);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-md);
+      padding: 1.75rem;
+      transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: var(--primary-dark);
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 0.75rem;
+    }
+
+    /* Progress Tracker Styling */
+    .progress-tracker {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .progress-circle-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 1rem 0;
+      position: relative;
+    }
+
+    .progress-svg {
+      width: 140px;
+      height: 140px;
+      transform: rotate(-90deg);
+    }
+
+    .progress-svg-bg {
+      fill: none;
+      stroke: var(--border-color);
+      stroke-width: 10;
+    }
+
+    .progress-svg-bar {
+      fill: none;
+      stroke: var(--primary);
+      stroke-width: 10;
+      stroke-dasharray: 408.4; /* 2 * PI * r (r=65) */
+      stroke-dashoffset: 408.4;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.4s ease;
+    }
+
+    .progress-value-text {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .progress-percent {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .progress-fraction {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: -2px;
+    }
+
+    .component-status-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .comp-status-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.6rem 0.85rem;
+      background-color: var(--bg-main);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      border-left: 4px solid var(--border-color);
+      transition: all var(--transition-fast);
+    }
+
+    .comp-status-item.completed {
+      border-left-color: var(--color-likert-5);
+      background-color: #ecfdf5;
+    }
+
+    .comp-status-name {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .comp-status-badge {
+      font-size: 0.75rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 9999px;
+      font-weight: 600;
+    }
+
+    .status-check {
+      color: var(--color-likert-5);
+      display: none;
+    }
+
+    .comp-status-item.completed .status-check {
+      display: inline-block;
+    }
+
+    .comp-status-item.completed .status-pending {
+      display: none;
+    }
+
+    .status-pending {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    /* ==========================================================================
+       FORM STYLING
+       ========================================================================== */
+    .form-section {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    /* Software Metadata Form Card */
+    .metadata-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 640px) {
+      .metadata-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .metadata-full {
+        grid-column: span 2;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .form-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .form-input {
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      transition: all var(--transition-fast);
+      width: 100%;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+    }
+
+    /* Dromey Component Section Card */
+    .component-card {
+      border-left: 5px solid var(--primary);
+      position: relative;
+    }
+
+    .component-card.correctness { border-left-color: var(--primary); }
+    .component-card.efficiency { border-left-color: var(--secondary); }
+    .component-card.integrity { border-left-color: var(--accent-dark); }
+    .component-card.usability { border-left-color: var(--color-likert-3); }
+
+    .component-header {
+      margin-bottom: 1.75rem;
+    }
+
+    .component-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    /* Question Item */
+    .question-item {
+      padding: 1.5rem 0;
+      border-bottom: 1px solid var(--border-color);
+      transition: all var(--transition-normal);
+      border-radius: 8px;
+    }
+
+    .question-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .question-item.error-highlight {
+      background-color: #fef2f2;
+      padding: 1.5rem 1rem;
+      border: 1px dashed var(--color-likert-1);
+      margin: 0.5rem 0;
+      animation: shake 0.5s ease-in-out;
+    }
+
+    .question-title-wrapper {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .question-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      background-color: var(--primary-light);
+      color: var(--primary-dark);
+      border-radius: 50%;
+      font-size: 0.85rem;
+      font-weight: 600;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .question-text {
+      font-size: 0.98rem;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .question-sub-badge {
+      font-size: 0.7rem;
+      background-color: #f1f5f9;
+      color: var(--text-muted);
+      padding: 0.1rem 0.5rem;
+      border-radius: 4px;
+      font-weight: 500;
+      display: inline-block;
+      margin-top: 0.25rem;
+    }
+
+    /* Likert Choice Container */
+    .likert-scale {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      max-width: 750px;
+    }
+
+    .likert-options-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.5rem;
+    }
+
+    .likert-option-label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.85rem 0.5rem;
+      border: 2px solid var(--border-color);
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: all var(--transition-fast);
+      text-align: center;
+      background-color: var(--bg-card);
+      user-select: none;
+    }
+
+    .likert-radio-input {
+      display: none; /* Hide native radio button */
+    }
+
+    /* Hover States per Choice Value */
+    .likert-option-label[data-val="1"]:hover { border-color: var(--color-likert-1); color: var(--color-likert-1); background-color: #fef2f2; }
+    .likert-option-label[data-val="2"]:hover { border-color: var(--color-likert-2); color: var(--color-likert-2); background-color: #fff7ed; }
+    .likert-option-label[data-val="3"]:hover { border-color: var(--color-likert-3); color: var(--color-likert-3); background-color: #fef3c7; }
+    .likert-option-label[data-val="4"]:hover { border-color: var(--color-likert-4); color: var(--color-likert-4); background-color: #eff6ff; }
+    .likert-option-label[data-val="5"]:hover { border-color: var(--color-likert-5); color: var(--color-likert-5); background-color: #ecfdf5; }
+
+    /* Active Checked States per Choice Value */
+    .likert-radio-input[value="1"]:checked + .likert-option-label { background-color: var(--color-likert-1); border-color: var(--color-likert-1); color: white; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25); }
+    .likert-radio-input[value="2"]:checked + .likert-option-label { background-color: var(--color-likert-2); border-color: var(--color-likert-2); color: white; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25); }
+    .likert-radio-input[value="3"]:checked + .likert-option-label { background-color: var(--color-likert-3); border-color: var(--color-likert-3); color: white; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25); }
+    .likert-radio-input[value="4"]:checked + .likert-option-label { background-color: var(--color-likert-4); border-color: var(--color-likert-4); color: white; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25); }
+    .likert-radio-input[value="5"]:checked + .likert-option-label { background-color: var(--color-likert-5); border-color: var(--color-likert-5); color: white; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25); }
+
+    /* Likert Legend Guide below options */
+    .likert-legend {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 0.25rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .likert-legend span {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    /* Buttons */
+    .action-btn-container {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 1rem;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 0.95rem 2.25rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      transition: all var(--transition-fast);
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--primary-hover), var(--secondary));
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(139, 92, 246, 0.3);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background-color: #ffffff;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-main);
+      border-color: var(--primary);
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      border: 2px solid var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-outline:hover {
+      background-color: var(--primary-light);
+    }
+
+    /* ==========================================================================
+       DASHBOARD & RESULTS STYLING
+       ========================================================================== */
+    .results-section {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Results Header / Overview */
+    .results-overview-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .results-overview-grid {
+        grid-template-columns: 320px 1fr;
+      }
+    }
+
+    .overall-score-card {
+      background: linear-gradient(135deg, var(--primary-dark), var(--secondary));
+      color: white;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 1.5rem;
+    }
+
+    .overall-score-card .card-title {
+      color: rgba(255,255,255,0.9);
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      width: 100%;
+      justify-content: center;
+      padding-bottom: 1rem;
+    }
+
+    .overall-score-display {
+      font-size: 3.5rem;
+      font-weight: 800;
+      line-height: 1;
+      margin: 1.5rem 0 0.5rem 0;
+      text-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+
+    .overall-score-fraction {
+      font-size: 0.95rem;
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 1.5rem;
+    }
+
+    .conclusion-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.1rem;
+      font-weight: 700;
+      padding: 0.5rem 1.5rem;
+      border-radius: 9999px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .conclusion-badge.status-sangat-baik { background-color: #10b981; color: white; }
+    .conclusion-badge.status-baik { background-color: #3b82f6; color: white; }
+    .conclusion-badge.status-cukup { background-color: #eab308; color: white; }
+    .conclusion-badge.status-buruk { background-color: #f97316; color: white; }
+    .conclusion-badge.status-sangat-buruk { background-color: #ef4444; color: white; }
+
+    /* Explanation Text Card */
+    .explanation-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .software-summary-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+      background-color: var(--bg-main);
+      padding: 1.25rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    @media (min-width: 640px) {
+      .software-summary-list {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .summary-info-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .summary-info-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .summary-info-value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-main);
+      word-break: break-all;
+    }
+
+    .conclusion-explanation-box {
+      border-left: 4px solid var(--primary);
+      padding-left: 1.25rem;
+      margin-top: auto;
+    }
+
+    .conclusion-explanation-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 0.35rem;
+      color: var(--primary-dark);
+    }
+
+    .conclusion-explanation-text {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      text-align: justify;
+    }
+
+    /* Component Details Table & Progress Bars */
+    .component-details-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      margin-top: 0.5rem;
+    }
+
+    .detail-row-card {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      align-items: center;
+      padding: 1.25rem;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    @media (min-width: 768px) {
+      .detail-row-card {
+        grid-template-columns: 180px 1fr 120px 120px;
+      }
+    }
+
+    .detail-comp-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .detail-comp-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .detail-comp-icon.correctness { background-color: var(--primary-light); color: var(--primary); }
+    .detail-comp-icon.efficiency { background-color: #e0e7ff; color: var(--secondary); }
+    .detail-comp-icon.integrity { background-color: #fae8ff; color: var(--accent-dark); }
+    .detail-comp-icon.usability { background-color: #fef9c3; color: var(--color-likert-3); }
+
+    .detail-comp-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .detail-comp-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: -3px;
+    }
+
+    .detail-progress-container {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      width: 100%;
+    }
+
+    .detail-progress-bar-bg {
+      flex-grow: 1;
+      height: 10px;
+      background-color: var(--border-color);
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+
+    .detail-progress-bar-fill {
+      height: 100%;
+      border-radius: 9999px;
+      width: 0%; /* Animated via JS */
+      transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .detail-progress-bar-fill.correctness { background-color: var(--primary); }
+    .detail-progress-bar-fill.efficiency { background-color: var(--secondary); }
+    .detail-progress-bar-fill.integrity { background-color: var(--accent-dark); }
+    .detail-progress-bar-fill.usability { background-color: var(--color-likert-3); }
+
+    .detail-progress-percent-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      min-width: 45px;
+      text-align: right;
+    }
+
+    .detail-score-value {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-main);
+      text-align: left;
+    }
+
+    @media (min-width: 768px) {
+      .detail-score-value { text-align: center; }
+    }
+
+    .detail-status-wrapper {
+      text-align: left;
+    }
+
+    @media (min-width: 768px) {
+      .detail-status-wrapper { text-align: right; }
+    }
+
+    .status-badge {
+      display: inline-flex;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.2rem 0.75rem;
+      border-radius: 9999px;
+    }
+
+    .status-badge.sangat-baik { background-color: #d1fae5; color: #065f46; }
+    .status-badge.baik { background-color: #dbeafe; color: #1e40af; }
+    .status-badge.cukup { background-color: #fef9c3; color: #854d0e; }
+    .status-badge.buruk { background-color: #ffedd5; color: #9a3412; }
+    .status-badge.sangat-buruk { background-color: #fef2f2; color: #991b1b; }
+
+    /* Charts Section */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .charts-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .chart-canvas-container {
+      position: relative;
+      width: 100%;
+      height: 320px;
+      margin-top: 1rem;
+    }
+
+    /* Print Signature Area */
+    .print-signature-area {
+      display: none;
+    }
+
+    /* ==========================================================================
+       ANIMATIONS
+       ========================================================================== */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+      20%, 40%, 60%, 80% { transform: translateX(5px); }
+    }
+
+    /* ==========================================================================
+       TOAST NOTIFICATION
+       ========================================================================== */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background-color: #1e1b4b;
+      color: white;
+      padding: 1rem 1.5rem;
+      border-radius: 8px;
+      box-shadow: var(--shadow-xl);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      z-index: 9999;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast-icon {
+      color: #ef4444;
+    }
+
+    /* ==========================================================================
+       PRINT LAYOUT STYLE
+       ========================================================================== */
+    @media print {
+      body {
+        background-color: white !important;
+        color: black !important;
+        padding-bottom: 0 !important;
+        font-size: 11pt;
+      }
+
+      header, 
+      .sidebar-wrapper,
+      .form-section,
+      .action-btn-container,
+      .results-actions,
+      .toast {
+        display: none !important;
+      }
+
+      .app-layout {
+        display: block !important;
+      }
+
+      .results-section {
+        display: block !important;
+        animation: none !important;
+      }
+
+      .card {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin-bottom: 2rem !important;
+        background-color: white !important;
+      }
+
+      /* Print Header */
+      .print-only-header {
+        display: block !important;
+        text-align: center;
+        margin-bottom: 2.5rem;
+        border-bottom: 3px double #000;
+        padding-bottom: 1rem;
+      }
+
+      .print-only-header h1 {
+        font-size: 18pt;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+      }
+
+      .print-only-header p {
+        font-size: 10pt;
+        color: #555;
+      }
+
+      .results-overview-grid {
+        display: grid !important;
+        grid-template-columns: 1fr 2fr !important;
+        gap: 1.5rem !important;
+        border: 1px solid #ccc !important;
+        padding: 1.5rem !important;
+        border-radius: 8px !important;
+        margin-bottom: 2rem !important;
+        page-break-inside: avoid;
+      }
+
+      .overall-score-card {
+        background: none !important;
+        color: black !important;
+        border: 1px solid #ccc !important;
+        border-radius: 8px !important;
+        padding: 1.5rem !important;
+      }
+
+      .overall-score-card .card-title {
+        color: black !important;
+        border-bottom: 1px solid #ccc !important;
+      }
+
+      .overall-score-display {
+        text-shadow: none !important;
+      }
+
+      .conclusion-badge {
+        border: 1px solid #000 !important;
+        box-shadow: none !important;
+      }
+      .conclusion-badge.status-sangat-baik { background-color: #ecfdf5 !important; color: #065f46 !important; border-color: #10b981 !important; }
+      .conclusion-badge.status-baik { background-color: #eff6ff !important; color: #1e40af !important; border-color: #3b82f6 !important; }
+      .conclusion-badge.status-cukup { background-color: #fef9c3 !important; color: #854d0e !important; border-color: #eab308 !important; }
+      .conclusion-badge.status-buruk { background-color: #ffedd5 !important; color: #9a3412 !important; border-color: #f97316 !important; }
+      .conclusion-badge.status-sangat-buruk { background-color: #fef2f2 !important; color: #991b1b !important; border-color: #ef4444 !important; }
+
+      .software-summary-list {
+        background-color: white !important;
+        border: 1px solid #ccc !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        padding: 1rem !important;
+      }
+
+      .conclusion-explanation-box {
+        border-left: 3px solid #000 !important;
+      }
+
+      .detail-row-card {
+        grid-template-columns: 180px 1fr 100px 100px !important;
+        border: 1px solid #ddd !important;
+        background-color: white !important;
+        box-shadow: none !important;
+        padding: 0.8rem 1rem !important;
+        page-break-inside: avoid;
+      }
+
+      .detail-progress-bar-bg {
+        border: 1px solid #ccc !important;
+        background-color: #f1f5f9 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .detail-progress-bar-fill {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .status-badge {
+        border: 1px solid #ccc !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .charts-grid {
+        grid-template-columns: 1fr 1fr !important;
+        margin-top: 2rem !important;
+        page-break-inside: avoid;
+      }
+
+      .chart-canvas-container {
+        height: 260px !important;
+      }
+
+      .print-signature-area {
+        display: block !important;
+        margin-top: 4rem;
+        page-break-inside: avoid;
+      }
+
+      .signature-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4rem;
+        text-align: center;
+      }
+
+      .sig-line {
+        margin-top: 4.5rem;
+        border-top: 1px solid #000;
+        display: inline-block;
+        width: 220px;
+      }
+    }
+
+    .print-only-header {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Printable Page Header -->
+  <div class="print-only-header">
+    <h1>LAPORAN EVALUASI KUALITAS PERANGKAT LUNAK (CISEPOS)</h1>
+    <p>Metode: Dromey Quality Model Software Evaluation | Tanggal Cetak: <span id="print-date"></span></p>
+  </div>
+
+  <!-- Main Hero Header -->
+  <header>
+    <div class="container header-content">
+      <div class="header-badge">
+        <i data-lucide="shield-check" style="width:16px; height:16px;"></i>
+        <span>Dromey Quality Model Software Assessment</span>
+      </div>
+      <h1 class="header-title">Evaluasi Kualitas CISePOS</h1>
+      <p class="header-subtitle">Penilaian aspek kualitas Dromey Quality Model (Correctness, Efficiency, Integrity, Usability) terhadap platform cloud Point of Sale (POS) bisnis ritel dan restoran CISePOS.</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="app-layout">
+      
+      <!-- ====================================================================
+           LEFT COLUMN: STICKY PROGRESS & METADATA
+           ==================================================================== -->
+      <div class="sidebar-wrapper">
+        <div class="sticky-sidebar">
+          
+          <!-- Progress Circular Card -->
+          <div class="card" id="sidebar-progress-card">
+            <h3 class="card-title">
+              <i data-lucide="bar-chart-3" style="color: var(--primary);"></i>
+              Progres Evaluasi
+            </h3>
+            <div class="progress-tracker">
+              <div class="progress-circle-container">
+                <svg class="progress-svg">
+                  <circle class="progress-svg-bg" cx="70" cy="70" r="58"></circle>
+                  <circle class="progress-svg-bar" id="tracker-svg-bar" cx="70" cy="70" r="58"></circle>
+                </svg>
+                <div class="progress-value-text">
+                  <span class="progress-percent" id="tracker-percent">0%</span>
+                  <span class="progress-fraction" id="tracker-fraction">0 / 20</span>
+                </div>
+              </div>
+              
+              <div class="component-status-list">
+                <div class="comp-status-item" id="nav-item-correctness">
+                  <div class="comp-status-name">
+                    <i data-lucide="shield" style="width: 14px; height: 14px;"></i>
+                    <span>Correctness</span>
+                  </div>
+                  <div class="status-check"><i data-lucide="check-circle" style="width: 14px; height: 14px;"></i></div>
+                  <div class="status-pending" id="count-correctness">0/5</div>
+                </div>
+                
+                <div class="comp-status-item" id="nav-item-efficiency">
+                  <div class="comp-status-name">
+                    <i data-lucide="zap" style="width: 14px; height: 14px;"></i>
+                    <span>Efficiency</span>
+                  </div>
+                  <div class="status-check"><i data-lucide="check-circle" style="width: 14px; height: 14px;"></i></div>
+                  <div class="status-pending" id="count-efficiency">0/5</div>
+                </div>
+                
+                <div class="comp-status-item" id="nav-item-integrity">
+                  <div class="comp-status-name">
+                    <i data-lucide="database" style="width: 14px; height: 14px;"></i>
+                    <span>Integrity</span>
+                  </div>
+                  <div class="status-check"><i data-lucide="check-circle" style="width: 14px; height: 14px;"></i></div>
+                  <div class="status-pending" id="count-integrity">0/5</div>
+                </div>
+                
+                <div class="comp-status-item" id="nav-item-usability">
+                  <div class="comp-status-name">
+                    <i data-lucide="smile" style="width: 14px; height: 14px;"></i>
+                    <span>Usability</span>
+                  </div>
+                  <div class="status-check"><i data-lucide="check-circle" style="width: 14px; height: 14px;"></i></div>
+                  <div class="status-pending" id="count-usability">0/5</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Shortcuts Navigation Card -->
+          <div class="card" id="sidebar-shortcut-card">
+            <h3 class="card-title">
+              <i data-lucide="compass" style="color: var(--primary);"></i>
+              Lompat Kategori
+            </h3>
+            <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+              <a href="#card-software-info" style="font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem; color: var(--text-muted); transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'">
+                <i data-lucide="chevron-right" style="width: 12px; height: 12px;"></i> Info CISePOS
+              </a>
+              <a href="#section-correctness" style="font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem; color: var(--text-muted); transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'">
+                <i data-lucide="chevron-right" style="width: 12px; height: 12px;"></i> 1. Correctness
+              </a>
+              <a href="#section-efficiency" style="font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem; color: var(--text-muted); transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'">
+                <i data-lucide="chevron-right" style="width: 12px; height: 12px;"></i> 2. Efficiency
+              </a>
+              <a href="#section-integrity" style="font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem; color: var(--text-muted); transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'">
+                <i data-lucide="chevron-right" style="width: 12px; height: 12px;"></i> 3. Integrity
+              </a>
+              <a href="#section-usability" style="font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem; color: var(--text-muted); transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'">
+                <i data-lucide="chevron-right" style="width: 12px; height: 12px;"></i> 4. Usability
+              </a>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           RIGHT COLUMN: FORM & RESULTS
+           ==================================================================== -->
+      <div class="main-wrapper">
+        <form id="evaluationForm" class="form-section">
+          
+          <!-- CARD: Software Info Metadata (CISEPOS Default) -->
+          <div class="card" id="card-software-info">
+            <h2 class="card-title">
+              <i data-lucide="info" style="color: var(--primary);"></i>
+              Informasi Perangkat Lunak Evaluasi
+            </h2>
+            <div class="metadata-grid">
+              <div class="form-group">
+                <label for="software-name" class="form-label">Nama Perangkat Lunak <span style="color:red;">*</span></label>
+                <input type="text" id="software-name" class="form-input" placeholder="Nama software" required value="CISePOS (Cloud Integrated System Point of Sale)">
+              </div>
+              <div class="form-group">
+                <label for="software-version" class="form-label">Versi / Rilis Sistem <span style="color:red;">*</span></label>
+                <input type="text" id="software-version" class="form-input" placeholder="Versi rilis" required value="Cloud Enterprise v3.5.2">
+              </div>
+              <div class="form-group">
+                <label for="software-developer" class="form-label">Pengembang / Situs Web <span style="color:red;">*</span></label>
+                <input type="text" id="software-developer" class="form-input" placeholder="Pengembang" required value="https://cisepos.com/">
+              </div>
+              <div class="form-group">
+                <label for="evaluation-date" class="form-label">Tanggal Pengujian kualitas</label>
+                <input type="date" id="evaluation-date" class="form-input">
+              </div>
+              <div class="form-group metadata-full">
+                <label for="software-desc" class="form-label">Deskripsi Sistem Evaluasi</label>
+                <textarea id="software-desc" class="form-input" rows="2" placeholder="Deskripsi sistem">Sistem POS (Point of Sale) kasir, manajemen stok inventaris multi-outlet, dan pelaporan keuangan real-time berbasis cloud untuk retail & restoran (https://cisepos.com/).</textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD: Correctness Questions -->
+          <div class="card component-card correctness" id="section-correctness">
+            <div class="component-header">
+              <h2 class="card-title" style="margin-bottom:0.25rem;">
+                <i data-lucide="shield" style="color: var(--primary);"></i>
+                1. Correctness (Kebenaran)
+              </h2>
+              <p class="component-desc">Mengukur kesesuaian fungsi utama POS, akurasi kalkulasi transaksi, pemenuhan kebutuhan bisnis, hak akses kasir/admin, dan kompatibilitas perangkat.</p>
+            </div>
+            
+            <div class="question-list">
+              <!-- Q1 -->
+              <div class="question-item" id="q-container-q1">
+                <div class="question-title-wrapper">
+                  <span class="question-number">1</span>
+                  <div>
+                    <span class="question-text">Apakah fungsi transaksi penjualan, pembayaran, dan pencetakan struk kasir pada CISePOS berjalan dengan benar sesuai spesifikasi Point of Sale?</span>
+                    <span class="question-sub-badge">Internal Correctness | Kesesuaian Fungsi</span>
+                  </div>
+                </div>
+                <div class="likert-scale">
+                  <div class="likert-options-row">
+                    <input type="radio" id="q1-1" name="q1" value="1" class="likert-radio-input">
+                    <label for="q1-1" class="likert-option-label" data-val="1">1</label>
+                    <input type="radio" id="q1-2" name="q1" value="2" class="likert-radio-input">
+                    <label for="q1-2" class="likert-option-label" data-val="2">2</label>
+                    <input type="radio" id="q1-3" name="q1" value="3" class="likert-radio-input">
+                    <label for="q1-3" class="likert-option-label" data-val="3">3</label>
+                    <input type="radio" id="q1-4" name="q1" value="4" class="likert-radio-input">
+                    <label for="q1-4" class="likert-option-label" data-val="4">4</label>
+                    <input type="radio" id="q1-5" name="q1" value="5" class="likert-radio-input">
+                    <label for="q1-5" class="likert-option-label" data-val="5">5</label>
+                  </div>
+                  <div class="likert-legend">
+                    <span><i data-lucide="frown" style="width:14px; height:14px; color: var(--color-likert-1);"></i> Sangat Buruk</span>
+                    <span>Sangat Baik <i data-lucide="smile" style="width:14px; height:14px; color: var(--color-likert-5);"></i></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Q2 -->
+              <div class="question-item" id="q-container-q2">
+                <div class="question-title-wrapper">
+                  <span class="question-number">2</span>
+                  <div>
+                    <span class="question-text">Apakah perhitungan total belanja, diskon otomatis, pajak, dan kembalian oleh sistem CISePOS akurat dan bebas dari kesalahan kalkulasi?</span>
+                    <span class="question-sub-badge">Descriptive Correctness | Akurasi Proses</span>
+                  </div>
+                </div>
+                <div class="likert-scale">
+                  <div class="likert-options-row">
+                    <input type="radio" id="q2-1" name="q2" value="1" class="likert-radio-input">
+                    <label for="q2-1" class="likert-option-label" data-val="1">1</label>
+                    <input type="radio" id="q2-2" name="q2" value="2" class="likert-radio-input">
+                    <label for="q2-2" class="likert-option-label" data-val="2">2</label>
+                    <input type="radio" id="q2-3" name="q2" value="3" class="likert-radio-input">
+                    <label for="q2-3" class="likert-option-label" data-val="3">3</label>
+                    <input type="radio" id="q2-4" name="q2" value="4" class="likert-radio-input">
+                    <label for="q2-4" class="likert-option-label" data-val="4">4</label>
+                    <input type="radio" id="q2-5" name="q2" value="5" class="likert-radio-input">
+                    <label for="q2-5" class="likert-option-label" data-val="5">5</label>
+                  </div>
+                  <div class="likert-legend">
+                    <span><i data-lucide="frown" style="width:14px; height:14px; color: var(--color-likert-1);"></i> Sangat Buruk</span>
+                    <span>Sangat Baik <i data-lucide="smile" style="width:14px; height:14px; color: var(--color-likert-5);"></i></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Q3 -->
+              <div class="question-item" id="q-container-q3">
+                <div class="question-title-wrapper">
+                  <span class="question-number">3</span>
+                  <div>
+                    <span class="question-text">Apakah fitur manajemen produk, dasbor analisis penjualan, riwayat pelanggan, dan inventaris barang CISePOS telah memenuhi seluruh kebutuhan operasional bisnis Anda?</span>
+                    <span class="question-sub-badge">External Correctness | Kesesuaian Kebutuhan</span>
+                  </div>
+                </div>
+                <div class="likert-scale">
+                  <div class="likert-options-row">
+                    <input type="radio" id="q3-1" name="q3" value="1" class="likert-radio-input">
+                    <label for="q3-1" class="likert-option-label" data-val="1">1</label>
+                    <input type="radio" id="q3-2" name="q3" value="2" class="likert-radio-input">
+                    <label for="q3-2" class="likert-option-label" data-val="2">2</label>
+                    <input type="radio" id="q3-3" name="q3" value="3" class="likert-radio-input">
+                    <label for="q3-3" class="likert-option-label" data-val="3">3</label>
+                    <input type="radio" id="q3-4" name="q3" value="4" class="likert-radio-input">
+                    <label for="q3-4" class="likert-option-label" data-val="4">4</label>
+                    <input type="radio" id="q3-5" name="q3" value="5" class="likert-radio-input">
+                    <label for="q3-5" class="likert-option-label" data-val="5">5</label>
+                  </div>
+                  <div class="likert-legend">
+                    <span><i data-lucide="frown" style="width:14px; height:14px; color: var(--color-likert-1);"></i> Sangat Buruk</span>
+                    <span>Sangat Baik <i data-lucide="smile" style="width:14px; height:14px; color: var(--color-likert-5);"></i></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Q4 -->
+              <div class="question-item" id="q-container-q4">
+                <div class="question-title-wrapper">
+                  <span class="question-number">4</span>
+                  <div>
+                    <span class="question-text">Apakah hak akses dan pembagian peran (role-based access) antara Kasir, Supervisor, dan Owner di CISePOS aman untuk membatasi tindakan rawan kecurangan seperti pembatalan struk (void)?</span>
+                    <span class="question-sub-badge">Internal Correctness | Keamanan Dasar</span>
+                  </div>
+                </div>
+                <div class="likert-scale">
+                  <div class="likert-options-row">
+                    <input type="radio" id="q4-1" name="q4" value="1" class="likert-radio-input">
+                    <label for="q4-1" class="likert-option-label" data-val="1">1</label>
+                    <input type="radio" id="q4-2" name="q4" value="2" class="likert-radio-input">
+                    <label for="q4-2" class="likert-option-label" data-val="2">2</label>
+                    <input type="radio" id="q4-3" name="q4" value="3" class="likert-radio-input">
+                    <label for="q4-3" class="likert-option-label" data-val="3">3</label>
+                    <input type="radio" id="q4-4" name="q4" value="4" class="likert-radio-input">
+                    <label for="q4-4" class="likert-option-label" data-val="4">4</label>
+                    <input type="radio" id="q4-5" name="q4" value="5" class="likert-radio-input">
+                    <label for="q4-5" class="likert-option-label" data-val="5">5</label>
+                  </div>
+                  <div class="likert-legend">
+                    <span><i data-lucide="frown" style="width:14px; height:14px; color: var(--color-likert-1);"></i> Sangat Buruk</span>
+                    <span>Sangat Baik <i data-lucide="smile" style="width:14px; height:14px; color: var(--color-likert-5);"></i></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Q5 -->
+              <div class="question-item" id="q-container-q5">
+                <div class="question-title-wrapper">
+                  <span class="question-number">5</span>
+                  <div>
+                    <span class="question-text">Apakah aplikasi kasir CISePOS dapat berjalan dengan responsif dan fleksibel pada berbagai perangkat keras (tablet, PC, smartphone) dan peramban web?</span>
+                    <span class="question-sub-badge">Contextual Correctness | Kesesuaian Lingkungan</span>
+                  </div>
+                </div>
+                <div class="likert-scale">
+                  <div class="likert-options-row">
+                    <input type="radio" id="q5-1" name="q5" value="1" class="likert-radio-input">
+                    <label for="q5-1" class="likert-option-label" data-val="1">1</label>
+                    <input type="radio" id="q5-2" name="q5" value="2" class="likert-radio-input">
+                    <label for="q5-2" class="likert-option-label" data-val="2">2</label>
+                    <input type="radio" id="q5-3" name="q5" value="3" class="likert-radio-input">
+                    <label for="q5-3" class="likert-option-label" data-val="3">3</label>
+                    <input type="radio" id="q5-4" name="q5" value="4" class="likert-radio-input">
+                    <label for="q5-4" class="likert-option-label" data-val="4">4</label>
+                    <input type="radio" id="q5-5" name="q5" value="5" class="likert-radio-input">
+                    <label for="q5-5" class="likert-option-label" data-val="5">5</label>
+                  </div>
+                  <div class="likert-legend">
+                    <span><i data-lucide="frown" style="width:14px; height:14px; color: var(--color-likert-1);"></i> Sangat Buruk</span>
+                    <span>Sangat Baik <i data-lucide="smile" style="width:14px; height:14px; color: var(--color-likert-5);"></i></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD: Efficiency Questions -->
+          <div class="card component-card efficiency" id="section-efficiency">
+            <div class="component-header">
+              <h2 class="card-title" style="margin-bottom:0.25rem;">
+                <i data-lucide="zap" style="color: var(--secondary);"></i>
+                2. Efficiency (Efisiensi)
+              </h2>
+              <p class="component-desc">Mengukur performa waktu checkout kasir, beban konsumsi RAM/CPU perangkat lokal, kecepatan pemrosesan data inventaris stok besar, dan kestabilan sinkronisasi cloud.</p>
+            </div>
+            
+            <div class="question-list">
+              <!-- Q6 -->
+              <div class="question-item" id="q-container-q6">
+                <div class="question-title-wrapper">
+                  <span class="question-number">6</span>
+                  <div>
+                    <span class="question-text">Apakah kecepatan respon saat memindai barcode barang, menambahkan produk ke keranjang, dan memproses checkout transaksi di kasir terasa cepat dan responsif?</span>
+                    <span class="question-sub-badge">Response Speed | Kecepatan Respon</span>
+                  </div>
+                </div>
+                <div class="likert-scale">
+                  <div class="likert-options-row">
+                    <input type="radio" id="q6-1" name="q6" value="1" class="likert-radio-input">
+                    <label for="q6-1" class="likert-option-label" data-val="1">1</label>
+                    <input type="radio" id="q6-2" name="q6" value="2" class="likert-radio-input">
+                    <label for="q6-2" class="likert-option-label" data-val="2">2</label>
+                    <input type="radio" id="q6-3" name="q6" value="3" class="likert-radio-input">
+                    <label for="q6-3" class="likert-option-label" data-val="3">3</label>
+                    <input type="radio" id="q6-4" name="q6" value="4" class="likert-radio-input">
+                    <label for="q6-4" class="likert-option-label" data-val="4">4</label>
+                    <input type="radio" id="q6-5" name="q6" value="5" class="likert-radio-input">
+                    <label for="q6-5" class="likert-option-label" data-val="5">5</label>
+                  </div>
+                  <div class="likert-legend">
+                    <span><i data-lucide="frown" style="width:14px; height:14px; color: var(--color-likert-1);"></i> Sangat Buruk</span>
+                    <span>Sangat Baik <i data-lucide="smile" style="width:14px; height:14px; color: var(--color-likert-5);"></i></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Q7 -->
+              <div class="question-item" id="q-container-q7">
+                <div class="question-title-wrapper">
+                  <span class="question-number">7</span>
+                  <div>
+                    <span class="question-text">Apakah penggunaan memori (RAM) dan CPU perangkat lokal saat menjalankan CISePOS di browser tetap ringan dan tidak memberatkan hardware kasir?</span>
+                    <span class="question-sub-badge">Memory Resource | Penggunaan Memori</span>
+                  </div>
+                </div>
+                <div class="likert-scale">
+                  <div class="likert-options-row">
+                    <input type="radio" id="q7-1" name="q7" value="1" class="likert-radio-input">
+                    <label for="q7-1" class="likert-option-label" data-val="1">1</label>
+                    <input type="radio" id="q7-2" name="q7" value="2" class="likert-radio-input">
+                    <label for="q7-2" class="likert-option-label" data-val="2">2</label>
+                    <input type="radio" id="q7-3" name="q7" value="3" class="likert-radio-input">
+                    <label for="q7-3" class="likert-option-label" data-val="3">3</label>
+                    <input type="radio" id="q7-4" name="q7" value="4" class="likert-radio-input">
+                    <label for="q7-4" class="likert-option-label" data-val="4">4</label>
+                    <input type="radio" id="q7-5" name="q7" value="5" class="likert-radio-input">
+                    <label for="q7-5" class="likert-option-label" data-val="5">5</label>
+                  </div>
+                  <div class="likert-legend">
+                    <span><i data-lucide="frown" style="width:14px; height:14px; color: var(--color-likert-1);"></i> Sangat Buruk</span>
+                    <span>Sangat Baik <i data-lucide="smile" style="width:14px; height:14px; color: var(--color-likert-5);"></i></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Q8 -->
+              <div class="question-item" id="q-container-q8">
+                <div class="question-title-wrapper">
+                  <span class="question-number">8</span>
+                  <div>
+                    <span class="question-text">Apakah dashboard analitik dan manajemen inventaris CISePOS tetap dapat memuat data katalog barang dalam kapasitas ribuan secara cepat dan efisien?</span>
+                    <span class="question-sub-badge">System Performance | Performa Sistem</span>
+                  </div>
+                </div>
+                <div class="likert-scale">
+                  <div class="likert-options-row">
+                    <input type="radio" id="q8-1" name="q8" value="1" class="likert-radio-input">
+                    <label for="q8-1" class="likert-option-label" data-val="1">1</label>
+                    <input type="radio" id="q8-2" name="q8" value="2" class="likert-radio-input">
+                    <label for="q8-2" class="likert-option-label" data-val="2">2</label>
+                    <input type="radio" id="q8-3" name="q8" value="3" class="likert-radio-input">
+                    <label for="q8-3" class="likert-option-label" data-val="3">3</label>
+                    <input type="radio" id="q8-4" name="q8" value="4" class="likert-radio-input">
+                    <label for="q8-4" class="likert-option-label" data-val="4">4</label>
+                    <input type="radio" id="q8-5" name="q8" value="5" class="likert-radio-input">
+                    <label for="q8-5" class="likert-option-label" data-val="5">5</label>
+                  </div>
+                  <div class="likert-legend">
+                    <span><i data-lucide="frown" style="width:14px; height:14px; color: var(--color-likert-1);"></i> Sangat Buruk</span>
+                    <span>Sangat Baik <i data-lucide="smile" style="width:14px; height:14px; color: var(--color-likert-5);"></i></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Q9 -->
+              <div class="question-item" id="q-container-q9">
+                <div class="question-title-wrapper">
+                  <span class="question-number">9</span>
+                  <div>
+                    <span class="question-text">Apakah alur transaksi (checkout flow) mulai dari entri barang, pemilihan diskon, hingga penentuan metode pembayaran dirancang secara ringkas dan efisien?</span>
+                    <span class="question-sub-badge">Process Efficiency | Efisiensi Proses</span>
+                  </div>
+                </div>
+                <div class="likert-scale">
+                  <div class="likert-options-row">
+                    <input type="radio" id="q9-1" name="q9" value="1" class="likert-radio-input">
+                    <label for="q9-1" class="likert-option-label" data-val="1">1</label>
+                    <input type="radio" id="q9-2" name="q9" value="2" class="likert-radio-input">
+                    <label for="q9-2" class="likert-option-label" data-val="2">2</label>
+                    <input type="radio" id="q9-3" name="q9" value="3" class="likert-radio-input">
+                    <label for="q9-3" class="likert-option-label" data-val="3">3</label>
+                    <input type="radio" id="q9-4" name="q9" value="4" class="likert-radio-input">
+                    <label for="q9-4" class="likert-option-label" data-val="4">4</label>
+                    <input type="radio" id="q9-5" name="q9" value="5" class="likert-radio-input">
+                    <label for="q9-5" class="likert-option-label" data-val="5">5</label>
+                  </div>
+                  <div class="likert-legend">
+                    <span><i data-lucide="frown" style="width:14px; height:14px; color: var(--color-likert-1);"></i> Sangat Buruk</span>
+                    <span>Sangat Baik <i data-lucide="smile" style="width:14px; height:14px; color: var(--color-likert-5);"></i></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Q10 -->
+              <div class="question-item" id="q-container-q10">
+                <div class="question-title-wrapper">
+                  <span class="question-number">10</span>
+                  <div>
+                    <span class="question-text">Apakah fitur sinkronisasi data lokal ke cloud serta kestabilan saat berjalan dalam mode offline (tanpa koneksi internet) terjamin keandalannya tanpa crash?</span>
+                    <span class="question-sub-badge">System Stability | Kestabilan Penggunaan</span>
+                  </div>
+                </div>
+                <div class="likert-scale">
+                  <div class="likert-options-row">
+                    <input type="radio" id="q10-1" name="q10" value="1" class="likert-radio-input">
+                    <label for="q10-1" class="likert-option-label" data-val="1">1</label>
+                    <input type="radio" id="q10-2" name="q10" value="2" class="likert-radio-input">
+                    <label for="q10-2" class="likert-option-label" data-val="2">2</label>
+                    <input type="radio" id="q10-3" name="q10" value="3" class="likert-radio-input">
+                    <label for="q10-3" class="likert-option-label" data-val="3">3</label>
+                    <input type="radio" id="q10-4" name="q10" value="4" class="likert-radio-input">
+                    <label for="q10-4" class="likert-option-label" data-val="4">4</label>
+                    <input type="radio" id="q10-5" name="q10" value="5" class="likert-radio-input">
+                    <label for="q10-5" class="likert-option-label" data-val="5">5</label>
+                  </div>
+                  <div class="likert-legend">
+                    <span><i data-lucide="frown" style="width:14px; height:14px; color: var(--color-likert-1);"></i> Sangat Buruk</span>
+                    <span>Sangat Baik <i data-lucide="smile" style="width:14px; height:14px; color: var(--color-likert-5);"></i></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD: Integrity Questions -->
+          <div class="card component-card integrity" id="section-integrity">
+            <div class="component-header">
+              <h2 class="card-title" style="margin-bottom:0.25rem;">
+                <i data-lucide="database" style="color: var(--accent-dark);"></i>
+                3. Integrity (Integritas)
+              </h2>
+              <p class="component-desc">Mengukur keakuratan validasi input stok produk, konsistensi stok real-time antar outlet, keandalan output laporan keuangan harian, dan keamanan penyimpanan data cloud.</p>
+            </div>
+            
+            <div class="question-list">
+              <!-- Q11 -->
+              <div class="question-item" id="q-container-q11">
+                <div class="question-title-wrapper">
+                  <span class="question-number">11</span>
+                  <div>
+                    <span class="question-text">Apakah sistem CISePOS secara ketat memvalidasi format input (seperti mencegah input kuantitas negatif atau harga kosong) untuk mencegah kesalahan data inventaris?</span>
+                    <span class="question-sub-badge">Data Integrity | Validitas Data</span>
+                  </div>
+                </div>
+                <div class="likert-scale">
+                  <div class="likert-options-row">
+                    <input type="radio" id="q11-1" name="q11" value="1" class="likert-radio-input">
+                    <label for="q11-1" class="likert-option-label" data-val="1">1</label>
+                    <input type="radio" id="q11-2" name="q11" value="2" class="likert-radio-input">
+                    <label for="q11-2" class="likert-option-label" data-val="2">2</label>
+                    <input type="radio" id="q11-3" name="q11" value="3" class="likert-radio-input">
+                    <label for="q11-3" class="likert-option-label" data-val="3">3</label>
+                    <input type="radio" id="q11-4" name="q11" value="4" class="likert-radio-input">
+                    <label for="q11-4" class="likert-option-label" data-val="4">4</label>
+                    <input type="radio" id="q11-5" name="q11" value="5" class="likert-radio-input">
+                    <label for="q11-5" class="likert-option-label" data-val="5">5</label>
+                  </div>
+                  <div class="likert-legend">
+                    <span><i data-lucide="frown" style="width:14px; height:14px; color: var(--color-likert-1);"></i> Sangat Buruk</span>
+                    <span>Sangat Baik <i data-lucide="smile" style="width:14px; height:14px; color: var(--color-likert-5);"></i></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Q12 -->
+              <div class="question-item" id="q-container-q12">
+                <div class="question-title-wrapper">
+                  <span class="question-number">12</span>
+                  <div>
+                    <span class="question-text">Apakah pengurangan stok barang di gudang terjadi secara konsisten, aman, dan langsung (real-time) sesaat setelah kasir menyelesaikan transaksi pembayaran?</span>
+                    <span class="question-sub-badge">Process Integrity | Konsistensi Proses</span>
+                  </div>
+                </div>
+                <div class="likert-scale">
+                  <div class="likert-options-row">
+                    <input type="radio" id="q12-1" name="q12" value="1" class="likert-radio-input">
+                    <label for="q12-1" class="likert-option-label" data-val="1">1</label>
+                    <input type="radio" id="q12-2" name="q12" value="2" class="likert-radio-input">
+                    <label for="q12-2" class="likert-option-label" data-val="2">2</label>
+                    <input type="radio" id="q12-3" name="q12" value="3" class="likert-radio-input">
+                    <label for="q12-3" class="likert-option-label" data-val="3">3</label>
+                    <input type="radio" id="q12-4" name="q12" value="4" class="likert-radio-input">
+                    <label for="q12-4" class="likert-option-label" data-val="4">4</label>
+                    <input type="radio" id="q12-5" name="q12" value="5" class="likert-radio-input">
+                    <label for="q12-5" class="likert-option-label" data-val="5">5</label>
+                  </div>
+                  <div class="likert-legend">
+                    <span><i data-lucide="frown" style="width:14px; height:14px; color: var(--color-likert-1);"></i> Sangat Buruk</span>
+                    <span>Sangat Baik <i data-lucide="smile" style="width:14px; height:14px; color: var(--color-likert-5);"></i></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Q13 -->
+              <div class="question-item" id="q-container-q13">
+                <div class="question-title-wrapper">
+                  <span class="question-number">13</span>
+                  <div>
+                    <span class="question-text">Apakah ringkasan laporan harian, grafik keuntungan, dan daftar mutasi kasir yang disajikan di dasbor bebas dari duplikasi data atau selisih nominal?</span>
+                    <span class="question-sub-badge">Output Integrity | Keakuratan Output</span>
+                  </div>
+                </div>
+                <div class="likert-scale">
+                  <div class="likert-options-row">
+                    <input type="radio" id="q13-1" name="q13" value="1" class="likert-radio-input">
+                    <label for="q13-1" class="likert-option-label" data-val="1">1</label>
+                    <input type="radio" id="q13-2" name="q13" value="2" class="likert-radio-input">
+                    <label for="q13-2" class="likert-option-label" data-val="2">2</label>
+                    <input type="radio" id="q13-3" name="q13" value="3" class="likert-radio-input">
+                    <label for="q13-3" class="likert-option-label" data-val="3">3</label>
+                    <input type="radio" id="q13-4" name="q13" value="4" class="likert-radio-input">
+                    <label for="q13-4" class="likert-option-label" data-val="4">4</label>
+                    <input type="radio" id="q13-5" name="q13" value="5" class="likert-radio-input">
+                    <label for="q13-5" class="likert-option-label" data-val="5">5</label>
+                  </div>
+                  <div class="likert-legend">
+                    <span><i data-lucide="frown" style="width:14px; height:14px; color: var(--color-likert-1);"></i> Sangat Buruk</span>
+                    <span>Sangat Baik <i data-lucide="smile" style="width:14px; height:14px; color: var(--color-likert-5);"></i></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Q14 -->
+              <div class="question-item" id="q-container-q14">
+                <div class="question-title-wrapper">
+                  <span class="question-number">14</span>
+                  <div>
+                    <span class="question-text">Apakah database cloud CISePOS menjamin kerahasiaan dan keamanan data transaksi penjualan serta profil sensitif pelanggan dari risiko kebocoran?</span>
+                    <span class="question-sub-badge">Data Security | Keamanan Data</span>
+                  </div>
+                </div>
+                <div class="likert-scale">
+                  <div class="likert-options-row">
+                    <input type="radio" id="q14-1" name="q14" value="1" class="likert-radio-input">
+                    <label for="q14-1" class="likert-option-label" data-val="1">1</label>
+                    <input type="radio" id="q14-2" name="q14" value="2" class="likert-radio-input">
+                    <label for="q14-2" class="likert-option-label" data-val="2">2</label>
+                    <input type="radio" id="q14-3" name="q14" value="3" class="likert-radio-input">
+                    <label for="q14-3" class="likert-option-label" data-val="3">3</label>
+                    <input type="radio" id="q14-4" name="q14" value="4" class="likert-radio-input">
+                    <label for="q14-4" class="likert-option-label" data-val="4">4</label>
+                    <input type="radio" id="q14-5" name="q14" value="5" class="likert-radio-input">
+                    <label for="q14-5" class="likert-option-label" data-val="5">5</label>
+                  </div>
+                  <div class="likert-legend">
+                    <span><i data-lucide="frown" style="width:14px; height:14px; color: var(--color-likert-1);"></i> Sangat Buruk</span>
+                    <span>Sangat Baik <i data-lucide="smile" style="width:14px; height:14px; color: var(--color-likert-5);"></i></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Q15 -->
+              <div class="question-item" id="q-container-q15">
+                <div class="question-title-wrapper">
+                  <span class="question-number">15</span>
+                  <div>
+                    <span class="question-text">Apakah data mutasi dan perpindahan stok produk antar outlet/gudang tersimpan secara konsisten dan dijamin keandalannya?</span>
+                    <span class="question-sub-badge">Output Integrity | Keandalan Hasil</span>
+                  </div>
+                </div>
+                <div class="likert-scale">
+                  <div class="likert-options-row">
+                    <input type="radio" id="q15-1" name="q15" value="1" class="likert-radio-input">
+                    <label for="q15-1" class="likert-option-label" data-val="1">1</label>
+                    <input type="radio" id="q15-2" name="q15" value="2" class="likert-radio-input">
+                    <label for="q15-2" class="likert-option-label" data-val="2">2</label>
+                    <input type="radio" id="q15-3" name="q15" value="3" class="likert-radio-input">
+                    <label for="q15-3" class="likert-option-label" data-val="3">3</label>
+                    <input type="radio" id="q15-4" name="q15" value="4" class="likert-radio-input">
+                    <label for="q15-4" class="likert-option-label" data-val="4">4</label>
+                    <input type="radio" id="q15-5" name="q15" value="5" class="likert-radio-input">
+                    <label for="q15-5" class="likert-option-label" data-val="5">5</label>
+                  </div>
+                  <div class="likert-legend">
+                    <span><i data-lucide="frown" style="width:14px; height:14px; color: var(--color-likert-1);"></i> Sangat Buruk</span>
+                    <span>Sangat Baik <i data-lucide="smile" style="width:14px; height:14px; color: var(--color-likert-5);"></i></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD: Usability Questions -->
+          <div class="card component-card usability" id="section-usability">
+            <div class="component-header">
+              <h2 class="card-title" style="margin-bottom:0.25rem;">
+                <i data-lucide="smile" style="color: var(--color-likert-3);"></i>
+                4. Usability (Ketergunaan)
+              </h2>
+              <p class="component-desc">Mengukur tingkat kemudahan kasir dalam mempelajari sistem, keindahan desain UI dasbor bisnis, konsistensi menu navigasi, dan kenyamanan visual transaksi.</p>
+            </div>
+            
+            <div class="question-list">
+              <!-- Q16 -->
+              <div class="question-item" id="q-container-q16">
+                <div class="question-title-wrapper">
+                  <span class="question-number">16</span>
+                  <div>
+                    <span class="question-text">Apakah tata letak dan desain modul transaksi kasir (POS) CISePOS mudah dipahami dan dioperasikan oleh kasir baru saat melayani antrean belanja?</span>
+                    <span class="question-sub-badge">Ease of Use | Kemudahan Penggunaan</span>
+                  </div>
+                </div>
+                <div class="likert-scale">
+                  <div class="likert-options-row">
+                    <input type="radio" id="q16-1" name="q16" value="1" class="likert-radio-input">
+                    <label for="q16-1" class="likert-option-label" data-val="1">1</label>
+                    <input type="radio" id="q16-2" name="q16" value="2" class="likert-radio-input">
+                    <label for="q16-2" class="likert-option-label" data-val="2">2</label>
+                    <input type="radio" id="q16-3" name="q16" value="3" class="likert-radio-input">
+                    <label for="q16-3" class="likert-option-label" data-val="3">3</label>
+                    <input type="radio" id="q16-4" name="q16" value="4" class="likert-radio-input">
+                    <label for="q16-4" class="likert-option-label" data-val="4">4</label>
+                    <input type="radio" id="q16-5" name="q16" value="5" class="likert-radio-input">
+                    <label for="q16-5" class="likert-option-label" data-val="5">5</label>
+                  </div>
+                  <div class="likert-legend">
+                    <span><i data-lucide="frown" style="width:14px; height:14px; color: var(--color-likert-1);"></i> Sangat Buruk</span>
+                    <span>Sangat Baik <i data-lucide="smile" style="width:14px; height:14px; color: var(--color-likert-5);"></i></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Q17 -->
+              <div class="question-item" id="q-container-q17">
+                <div class="question-title-wrapper">
+                  <span class="question-number">17</span>
+                  <div>
+                    <span class="question-text">Apakah pengguna baru dapat mempelajari cara membuat katalog barang, memantau stok, dan mengatur program diskon di CISePOS secara mandiri dalam waktu singkat?</span>
+                    <span class="question-sub-badge">Learnability | Kemudahan Belajar</span>
+                  </div>
+                </div>
+                <div class="likert-scale">
+                  <div class="likert-options-row">
+                    <input type="radio" id="q17-1" name="q17" value="1" class="likert-radio-input">
+                    <label for="q17-1" class="likert-option-label" data-val="1">1</label>
+                    <input type="radio" id="q17-2" name="q17" value="2" class="likert-radio-input">
+                    <label for="q17-2" class="likert-option-label" data-val="2">2</label>
+                    <input type="radio" id="q17-3" name="q17" value="3" class="likert-radio-input">
+                    <label for="q17-3" class="likert-option-label" data-val="3">3</label>
+                    <input type="radio" id="q17-4" name="q17" value="4" class="likert-radio-input">
+                    <label for="q17-4" class="likert-option-label" data-val="4">4</label>
+                    <input type="radio" id="q17-5" name="q17" value="5" class="likert-radio-input">
+                    <label for="q17-5" class="likert-option-label" data-val="5">5</label>
+                  </div>
+                  <div class="likert-legend">
+                    <span><i data-lucide="frown" style="width:14px; height:14px; color: var(--color-likert-1);"></i> Sangat Buruk</span>
+                    <span>Sangat Baik <i data-lucide="smile" style="width:14px; height:14px; color: var(--color-likert-5);"></i></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Q18 -->
+              <div class="question-item" id="q-container-q18">
+                <div class="question-title-wrapper">
+                  <span class="question-number">18</span>
+                  <div>
+                    <span class="question-text">Apakah desain visual antarmuka sistem (warna, ikon, ilustrasi, kartu info) terlihat modern, bersih, profesional, dan mencerminkan produk SaaS berkelas?</span>
+                    <span class="question-sub-badge">Interface Design | Tampilan Antarmuka</span>
+                  </div>
+                </div>
+                <div class="likert-scale">
+                  <div class="likert-options-row">
+                    <input type="radio" id="q18-1" name="q18" value="1" class="likert-radio-input">
+                    <label for="q18-1" class="likert-option-label" data-val="1">1</label>
+                    <input type="radio" id="q18-2" name="q18" value="2" class="likert-radio-input">
+                    <label for="q18-2" class="likert-option-label" data-val="2">2</label>
+                    <input type="radio" id="q18-3" name="q18" value="3" class="likert-radio-input">
+                    <label for="q18-3" class="likert-option-label" data-val="3">3</label>
+                    <input type="radio" id="q18-4" name="q18" value="4" class="likert-radio-input">
+                    <label for="q18-4" class="likert-option-label" data-val="4">4</label>
+                    <input type="radio" id="q18-5" name="q18" value="5" class="likert-radio-input">
+                    <label for="q18-5" class="likert-option-label" data-val="5">5</label>
+                  </div>
+                  <div class="likert-legend">
+                    <span><i data-lucide="frown" style="width:14px; height:14px; color: var(--color-likert-1);"></i> Sangat Buruk</span>
+                    <span>Sangat Baik <i data-lucide="smile" style="width:14px; height:14px; color: var(--color-likert-5);"></i></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Q19 -->
+              <div class="question-item" id="q-container-q19">
+                <div class="question-title-wrapper">
+                  <span class="question-number">19</span>
+                  <div>
+                    <span class="question-text">Apakah penempatan menu utama dan submenu (POS, Inventaris, Transaksi, Laporan, Pengaturan) di platform CISePOS konsisten dan mudah dinavigasi?</span>
+                    <span class="question-sub-badge">Navigation | Navigasi</span>
+                  </div>
+                </div>
+                <div class="likert-scale">
+                  <div class="likert-options-row">
+                    <input type="radio" id="q19-1" name="q19" value="1" class="likert-radio-input">
+                    <label for="q19-1" class="likert-option-label" data-val="1">1</label>
+                    <input type="radio" id="q19-2" name="q19" value="2" class="likert-radio-input">
+                    <label for="q19-2" class="likert-option-label" data-val="2">2</label>
+                    <input type="radio" id="q19-3" name="q19" value="3" class="likert-radio-input">
+                    <label for="q19-3" class="likert-option-label" data-val="3">3</label>
+                    <input type="radio" id="q19-4" name="q19" value="4" class="likert-radio-input">
+                    <label for="q19-4" class="likert-option-label" data-val="4">4</label>
+                    <input type="radio" id="q19-5" name="q19" value="5" class="likert-radio-input">
+                    <label for="q19-5" class="likert-option-label" data-val="5">5</label>
+                  </div>
+                  <div class="likert-legend">
+                    <span><i data-lucide="frown" style="width:14px; height:14px; color: var(--color-likert-1);"></i> Sangat Buruk</span>
+                    <span>Sangat Baik <i data-lucide="smile" style="width:14px; height:14px; color: var(--color-likert-5);"></i></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Q20 -->
+              <div class="question-item" id="q-container-q20">
+                <div class="question-title-wrapper">
+                  <span class="question-number">20</span>
+                  <div>
+                    <span class="question-text">Apakah penataan ukuran teks, kontras warna lilac, dan jarak tombol entri barang membuat mata nyaman saat mengoperasikan kasir seharian penuh?</span>
+                    <span class="question-sub-badge">User Comfort | Kenyamanan Pengguna</span>
+                  </div>
+                </div>
+                <div class="likert-scale">
+                  <div class="likert-options-row">
+                    <input type="radio" id="q20-1" name="q20" value="1" class="likert-radio-input">
+                    <label for="q20-1" class="likert-option-label" data-val="1">1</label>
+                    <input type="radio" id="q20-2" name="q20" value="2" class="likert-radio-input">
+                    <label for="q20-2" class="likert-option-label" data-val="2">2</label>
+                    <input type="radio" id="q20-3" name="q20" value="3" class="likert-radio-input">
+                    <label for="q20-3" class="likert-option-label" data-val="3">3</label>
+                    <input type="radio" id="q20-4" name="q20" value="4" class="likert-radio-input">
+                    <label for="q20-4" class="likert-option-label" data-val="4">4</label>
+                    <input type="radio" id="q20-5" name="q20" value="5" class="likert-radio-input">
+                    <label for="q20-5" class="likert-option-label" data-val="5">5</label>
+                  </div>
+                  <div class="likert-legend">
+                    <span><i data-lucide="frown" style="width:14px; height:14px; color: var(--color-likert-1);"></i> Sangat Buruk</span>
+                    <span>Sangat Baik <i data-lucide="smile" style="width:14px; height:14px; color: var(--color-likert-5);"></i></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="action-btn-container">
+            <button type="submit" class="btn btn-primary" id="btn-submit">
+              <i data-lucide="calculator"></i>
+              Hitung Kualitas CISePOS
+            </button>
+          </div>
+        </form>
+
+        <!-- ====================================================================
+             RESULTS SECTION: DASHBOARD (Initially Hidden)
+             ==================================================================== -->
+        <div id="results-dashboard" class="results-section hidden">
+          
+          <!-- Overview Cards (Summary Box & Explanation) -->
+          <div class="results-overview-grid">
+            
+            <div class="card overall-score-card">
+              <h3 class="card-title">Kualitas Keseluruhan</h3>
+              <div class="overall-score-display" id="res-total-percent">0%</div>
+              <p class="overall-score-fraction">Skor: <span id="res-total-score">0</span> / 100</p>
+              <div class="conclusion-badge" id="res-conclusion-badge">
+                <i data-lucide="award" style="width: 18px; height: 18px;"></i>
+                <span id="res-conclusion-text">Kalkulasi...</span>
+              </div>
+            </div>
+
+            <div class="card explanation-card">
+              <h3 class="card-title" style="border-bottom:none; margin-bottom:0.75rem; padding-bottom:0;">
+                <i data-lucide="file-text" style="color: var(--primary);"></i>
+                Laporan Analisis Kualitas
+              </h3>
+              
+              <div class="software-summary-list">
+                <div class="summary-info-item">
+                  <span class="summary-info-label">Nama Aplikasi</span>
+                  <span class="summary-info-value" id="summary-app-name">CISePOS</span>
+                </div>
+                <div class="summary-info-item">
+                  <span class="summary-info-label">Versi / Rilis</span>
+                  <span class="summary-info-value" id="summary-app-version">v3.5.2</span>
+                </div>
+                <div class="summary-info-item">
+                  <span class="summary-info-label">Situs Pengembang</span>
+                  <span class="summary-info-value" id="summary-app-developer">https://cisepos.com/</span>
+                </div>
+              </div>
+
+              <div class="conclusion-explanation-box" id="res-conclusion-box">
+                <h4 class="conclusion-explanation-title">Kesimpulan Kualitas CISePOS</h4>
+                <p class="conclusion-explanation-text" id="res-conclusion-desc">
+                  Skor Anda akan dihitung setelah kuesioner diselesaikan.
+                </p>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Details Card per Component -->
+          <div class="card" id="results-detail-card">
+            <h3 class="card-title">
+              <i data-lucide="layers" style="color: var(--primary);"></i>
+              Rincian Kualitas Berdasarkan Komponen Dromey
+            </h3>
+            
+            <div class="component-details-grid">
+              <!-- Row: Correctness -->
+              <div class="detail-row-card">
+                <div class="detail-comp-meta">
+                  <div class="detail-comp-icon correctness"><i data-lucide="shield" style="width: 20px; height: 20px;"></i></div>
+                  <div>
+                    <div class="detail-comp-title">Correctness</div>
+                    <div class="detail-comp-sub">Kebenaran Sistem POS</div>
+                  </div>
+                </div>
+                <div class="detail-progress-container">
+                  <div class="detail-progress-bar-bg">
+                    <div class="detail-progress-bar-fill correctness" id="bar-correctness"></div>
+                  </div>
+                  <span class="detail-progress-percent-label" id="percent-correctness">0%</span>
+                </div>
+                <div class="detail-score-value">Skor: <span id="score-correctness">0</span>/25</div>
+                <div class="detail-status-wrapper">
+                  <span class="status-badge" id="badge-correctness">Cek</span>
+                </div>
+              </div>
+
+              <!-- Row: Efficiency -->
+              <div class="detail-row-card">
+                <div class="detail-comp-meta">
+                  <div class="detail-comp-icon efficiency"><i data-lucide="zap" style="width: 20px; height: 20px;"></i></div>
+                  <div>
+                    <div class="detail-comp-title">Efficiency</div>
+                    <div class="detail-comp-sub">Efisiensi & Kecepatan</div>
+                  </div>
+                </div>
+                <div class="detail-progress-container">
+                  <div class="detail-progress-bar-bg">
+                    <div class="detail-progress-bar-fill efficiency" id="bar-efficiency"></div>
+                  </div>
+                  <span class="detail-progress-percent-label" id="percent-efficiency">0%</span>
+                </div>
+                <div class="detail-score-value">Skor: <span id="score-efficiency">0</span>/25</div>
+                <div class="detail-status-wrapper">
+                  <span class="status-badge" id="badge-efficiency">Cek</span>
+                </div>
+              </div>
+
+              <!-- Row: Integrity -->
+              <div class="detail-row-card">
+                <div class="detail-comp-meta">
+                  <div class="detail-comp-icon integrity"><i data-lucide="database" style="width: 20px; height: 20px;"></i></div>
+                  <div>
+                    <div class="detail-comp-title">Integrity</div>
+                    <div class="detail-comp-sub">Integritas Data & Stok</div>
+                  </div>
+                </div>
+                <div class="detail-progress-container">
+                  <div class="detail-progress-bar-bg">
+                    <div class="detail-progress-bar-fill integrity" id="bar-integrity"></div>
+                  </div>
+                  <span class="detail-progress-percent-label" id="percent-integrity">0%</span>
+                </div>
+                <div class="detail-score-value">Skor: <span id="score-integrity">0</span>/25</div>
+                <div class="detail-status-wrapper">
+                  <span class="status-badge" id="badge-integrity">Cek</span>
+                </div>
+              </div>
+
+              <!-- Row: Usability -->
+              <div class="detail-row-card">
+                <div class="detail-comp-meta">
+                  <div class="detail-comp-icon usability"><i data-lucide="smile" style="width: 20px; height: 20px;"></i></div>
+                  <div>
+                    <div class="detail-comp-title">Usability</div>
+                    <div class="detail-comp-sub">Ketergunaan Pengguna</div>
+                  </div>
+                </div>
+                <div class="detail-progress-container">
+                  <div class="detail-progress-bar-bg">
+                    <div class="detail-progress-bar-fill usability" id="bar-usability"></div>
+                  </div>
+                  <span class="detail-progress-percent-label" id="percent-usability">0%</span>
+                </div>
+                <div class="detail-score-value">Skor: <span id="score-usability">0</span>/25</div>
+                <div class="detail-status-wrapper">
+                  <span class="status-badge" id="badge-usability">Cek</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Cards -->
+          <div class="charts-grid">
+            <div class="card">
+              <h3 class="card-title">
+                <i data-lucide="bar-chart-2" style="color: var(--primary);"></i>
+                Grafik Batang Komponen CISePOS
+              </h3>
+              <div class="chart-canvas-container">
+                <canvas id="barChartCanvas"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title">
+                <i data-lucide="radar" style="color: var(--secondary);"></i>
+                Radar Profil Kualitas CISePOS
+              </h3>
+              <div class="chart-canvas-container">
+                <canvas id="radarChartCanvas"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Result Control Buttons -->
+          <div class="action-btn-container results-actions" style="gap:1rem; justify-content: center; margin-top:2rem;">
+            <button class="btn btn-secondary" id="btn-print" onclick="window.print()">
+              <i data-lucide="printer"></i>
+              Cetak Hasil Evaluasi (PDF)
+            </button>
+            <button class="btn btn-outline" id="btn-reset">
+              <i data-lucide="rotate-ccw"></i>
+              Mulai Ulang Pengujian
+            </button>
+          </div>
+
+          <!-- Signature block visible only when printing -->
+          <div class="print-signature-area">
+            <div class="signature-grid">
+              <div>
+                <p>Mengetahui,</p>
+                <p style="font-weight: 600;">Manajer Operasional Proyek</p>
+                <span class="sig-line"></span>
+                <p style="margin-top:0.5rem; color: #555;">(...................................................)</p>
+              </div>
+              <div>
+                <p>Kab. Tangerang, <span id="print-sig-date"></span></p>
+                <p style="font-weight: 600;">Petugas Evaluasi Kualitas (Assessor)</p>
+                <span class="sig-line"></span>
+                <p style="margin-top:0.5rem; color: #555;" id="print-reviewer-name">(Petugas IT / Reviewer)</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Toast for warning messages -->
+  <div id="form-error-toast" class="toast">
+    <i data-lucide="alert-triangle" class="toast-icon"></i>
+    <span id="toast-message">Mohon isi semua pertanyaan terlebih dahulu!</span>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Initialize Lucide Icons
+      lucide.createIcons();
+
+      // Form Element References
+      const form = document.getElementById('evaluationForm');
+      const resultsDashboard = document.getElementById('results-dashboard');
+      const resetBtn = document.getElementById('btn-reset');
+      
+      // Question metadata for mapping
+      const categories = {
+        correctness: ['q1', 'q2', 'q3', 'q4', 'q5'],
+        efficiency: ['q6', 'q7', 'q8', 'q9', 'q10'],
+        integrity: ['q11', 'q12', 'q13', 'q14', 'q15'],
+        usability: ['q16', 'q17', 'q18', 'q19', 'q20']
+      };
+
+      // Set default evaluation date to today
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('evaluation-date').value = today;
+      
+      // Keep track of charts for resetting
+      let barChartInstance = null;
+      let radarChartInstance = null;
+
+      // Listen for changes on form to update sticky progress bar in real-time
+      form.addEventListener('change', updateProgressBar);
+
+      function updateProgressBar() {
+        const formData = new FormData(form);
+        
+        // Count answered questions
+        let totalAnswered = 0;
+        const compCounts = {
+          correctness: 0,
+          efficiency: 0,
+          integrity: 0,
+          usability: 0
+        };
+
+        // Check which questions are answered
+        for (const [category, questionIds] of Object.entries(categories)) {
+          questionIds.forEach(qId => {
+            if (formData.has(qId)) {
+              compCounts[category]++;
+              totalAnswered++;
+            }
+          });
+        }
+
+        // Update counts in sidebar
+        document.getElementById('count-correctness').textContent = `${compCounts.correctness}/5`;
+        document.getElementById('count-efficiency').textContent = `${compCounts.efficiency}/5`;
+        document.getElementById('count-integrity').textContent = `${compCounts.integrity}/5`;
+        document.getElementById('count-usability').textContent = `${compCounts.usability}/5`;
+
+        // Add visual complete checkmarks in sidebar
+        for (const [catName, count] of Object.entries(compCounts)) {
+          const navItem = document.getElementById(`nav-item-${catName}`);
+          if (count === 5) {
+            navItem.classList.add('completed');
+          } else {
+            navItem.classList.remove('completed');
+          }
+        }
+
+        // Update circular progress metrics
+        const completionPercent = Math.round((totalAnswered / 20) * 100);
+        document.getElementById('tracker-percent').textContent = `${completionPercent}%`;
+        document.getElementById('tracker-fraction').textContent = `${totalAnswered} / 20`;
+
+        // SVG progress stroke manipulation
+        // Total dasharray = 408.4. Offset = Total - (Percent / 100 * Total)
+        const svgBar = document.getElementById('tracker-svg-bar');
+        const offset = 408.4 - (completionPercent / 100 * 408.4);
+        svgBar.style.strokeDashoffset = offset;
+      }
+
+      // Submit Form & Perform Calculation
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        // 1. Gather all inputs
+        const formData = new FormData(form);
+        const unanswered = [];
+
+        // Check for unanswered questions
+        const allQuestionIds = [...categories.correctness, ...categories.efficiency, ...categories.integrity, ...categories.usability];
+        allQuestionIds.forEach(qId => {
+          if (!formData.has(qId)) {
+            unanswered.push(qId);
+          }
+        });
+
+        // 2. If there are unanswered questions, toast and focus
+        if (unanswered.length > 0) {
+          showToast(`Terdapat ${unanswered.length} pertanyaan evaluasi yang belum diisi!`);
+          
+          // Clear previous errors highlights
+          document.querySelectorAll('.question-item').forEach(el => el.classList.remove('error-highlight'));
+
+          // Highlight unanswered questions and scroll to the first one
+          unanswered.forEach(qId => {
+            const container = document.getElementById(`q-container-${qId}`);
+            if (container) {
+              container.classList.add('error-highlight');
+            }
+          });
+
+          const firstUnanswered = document.getElementById(`q-container-${unanswered[0]}`);
+          if (firstUnanswered) {
+            firstUnanswered.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          return;
+        }
+
+        // Clear error highlights if successfully submitting
+        document.querySelectorAll('.question-item').forEach(el => el.classList.remove('error-highlight'));
+
+        // 3. Process Scores
+        const scores = {
+          correctness: 0,
+          efficiency: 0,
+          integrity: 0,
+          usability: 0
+        };
+
+        // Sum up ratings per category
+        for (const [category, questionIds] of Object.entries(categories)) {
+          questionIds.forEach(qId => {
+            scores[category] += parseInt(formData.get(qId), 10);
+          });
+        }
+
+        const totalScore = scores.correctness + scores.efficiency + scores.integrity + scores.usability;
+        const totalPercent = Math.round((totalScore / 100) * 100); // Max score is 20 * 5 = 100
+
+        // Calculate individual component percentages
+        const percentages = {
+          correctness: Math.round((scores.correctness / 25) * 100),
+          efficiency: Math.round((scores.efficiency / 25) * 100),
+          integrity: Math.round((scores.integrity / 25) * 100),
+          usability: Math.round((scores.usability / 25) * 100)
+        };
+
+        // Determine Statuses & Customized Explanations for CISePOS
+        const getStatusTextAndClass = (pct) => {
+          if (pct >= 81) return { 
+            text: 'Sangat Baik', 
+            class: 'sangat-baik', 
+            explanation: 'Sistem ini menunjukkan kualitas yang sangat unggul di semua sektor. Kinerja mesin kasir POS sangat optimal, proses kalkulasi inventaris dan promo akurat, sistem berjalan stabil baik online maupun offline, dan antarmuka dinilai sangat ramah pengguna.', 
+            color: '#10b981' 
+          };
+          if (pct >= 61) return { 
+            text: 'Baik', 
+            class: 'baik', 
+            explanation: 'Sistem POS berjalan dengan lancar dan fungsionalitas kasir, mutasi stok, serta laporan keuangan terpenuhi dengan baik. Masih terdapat sedikit ruang kecil untuk optimalisasi di bagian kecepatan muat katalog besar atau navigasi dasbor.', 
+            color: '#3b82f6' 
+          };
+          if (pct >= 41) return { 
+            text: 'Cukup', 
+            class: 'cukup', 
+            explanation: 'Fungsionalitas penjualan dasar sudah berjalan, namun sistem memerlukan peningkatan di sisi keandalan sinkronisasi database cloud, efisiensi konsumsi memori browser perangkat lokal, atau kemudahan pengoperasian bagi kasir pemula.', 
+            color: '#eab308' 
+          };
+          if (pct >= 21) return { 
+            text: 'Buruk', 
+            class: 'buruk', 
+            explanation: 'Kualitas sistem berada di bawah standar operasional retail/restoran yang aman. Ditemukan kendala serius seperti seringnya terjadi crash dalam sinkronisasi transaksi, selisih data stok riil dengan sistem, atau lambatnya proses transaksi checkout.', 
+            color: '#f97316' 
+          };
+          return { 
+            text: 'Sangat Buruk', 
+            class: 'sangat-buruk', 
+            explanation: 'Sistem memiliki kualitas yang sangat rendah dan tidak direkomendasikan untuk digunakan dalam bisnis aktif. Memerlukan rekonstruksi arsitektur database, perbaikan keamanan otorisasi kasir, dan peninjauan ulang seluruh alur operasional.', 
+            color: '#ef4444' 
+          };
+        };
+
+        const overallStatus = getStatusTextAndClass(totalPercent);
+
+        // Update overall results dashboard
+        document.getElementById('res-total-percent').textContent = `${totalPercent}%`;
+        document.getElementById('res-total-score').textContent = totalScore;
+        
+        // Update conclusion badge
+        const conclBadge = document.getElementById('res-conclusion-badge');
+        conclBadge.className = `conclusion-badge status-${overallStatus.class}`;
+        document.getElementById('res-conclusion-text').textContent = overallStatus.text;
+        
+        // Update software summary
+        const appName = document.getElementById('software-name').value || 'CISePOS';
+        const appVersion = document.getElementById('software-version').value || 'v3.5.2';
+        const appDeveloper = document.getElementById('software-developer').value || 'https://cisepos.com/';
+        const evalDateRaw = document.getElementById('evaluation-date').value;
+        const evalDateFormatted = evalDateRaw ? formatDate(evalDateRaw) : formatDate(today);
+
+        document.getElementById('summary-app-name').textContent = appName;
+        document.getElementById('summary-app-version').textContent = appVersion;
+        document.getElementById('summary-app-developer').textContent = appDeveloper;
+        
+        // Print-specific elements
+        document.getElementById('print-date').textContent = evalDateFormatted;
+        document.getElementById('print-sig-date').textContent = evalDateFormatted;
+        document.getElementById('print-reviewer-name').textContent = `(Reviewer / Assessor)`;
+
+        // Set detailed explanation message based on percentage (Customized for CISePOS)
+        const explanationText = document.getElementById('res-conclusion-desc');
+        explanationText.innerHTML = `Berdasarkan Dromey Quality Model, sistem <strong>${appName}</strong> (${appVersion}) yang dievaluasi dengan merujuk pada fitur-fitur kasir dan manajemen ritel di <strong>${appDeveloper}</strong> memperoleh skor total sebesar <strong>${totalScore}/100</strong> dengan persentase kualitas <strong>${totalPercent}%</strong>.<br><br>Secara keseluruhan, kualitas sistem kasir berbasis cloud ini diklasifikasikan sebagai <strong>"${overallStatus.text}"</strong>. ${overallStatus.explanation}`;
+
+        // Update component progress bars and text details
+        for (const [cat, score] of Object.entries(scores)) {
+          const catPercent = percentages[cat];
+          const catStatus = getStatusTextAndClass(catPercent);
+
+          document.getElementById(`score-${cat}`).textContent = score;
+          document.getElementById(`percent-${cat}`).textContent = `${catPercent}%`;
+          
+          // Animate progress bar fill width
+          const bar = document.getElementById(`bar-${cat}`);
+          bar.style.width = `${catPercent}%`;
+
+          // Update status badge class & text
+          const badge = document.getElementById(`badge-${cat}`);
+          badge.className = `status-badge ${catStatus.class}`;
+          badge.textContent = catStatus.text;
+        }
+
+        // Show Results Dashboard
+        resultsDashboard.classList.remove('hidden');
+
+        // Draw Charts
+        renderCharts(percentages);
+
+        // Smooth scroll to results
+        setTimeout(() => {
+          resultsDashboard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+      });
+
+      // Reset Form & Clear Dashboard
+      resetBtn.addEventListener('click', () => {
+        form.reset();
+        
+        // Default date reset
+        document.getElementById('evaluation-date').value = today;
+
+        // Clear error highlights
+        document.querySelectorAll('.question-item').forEach(el => el.classList.remove('error-highlight'));
+
+        // Hide Results
+        resultsDashboard.classList.add('hidden');
+
+        // Reset sidebar indicators
+        updateProgressBar();
+
+        // Scroll back to top
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // Toast notification helper
+      function showToast(message) {
+        const toast = document.getElementById('form-error-toast');
+        const msgSpan = document.getElementById('toast-message');
+        msgSpan.textContent = message;
+        toast.classList.add('show');
+        
+        setTimeout(() => {
+          toast.classList.remove('show');
+        }, 3500);
+      }
+
+      // Date formatter (e.g. 2026-06-09 -> 9 Juni 2026)
+      function formatDate(dateString) {
+        if (!dateString) return '';
+        const months = [
+          'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+          'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+        ];
+        const parts = dateString.split('-');
+        const year = parts[0];
+        const monthIndex = parseInt(parts[1], 10) - 1;
+        const day = parseInt(parts[2], 10);
+        return `${day} ${months[monthIndex]} ${year}`;
+      }
+
+      // Render Bar and Radar Charts using Chart.js
+      function renderCharts(pctData) {
+        const labels = ['Correctness', 'Efficiency', 'Integrity', 'Usability'];
+        const values = [pctData.correctness, pctData.efficiency, pctData.integrity, pctData.usability];
+        
+        // Lilac theme colors
+        const bgColors = [
+          'rgba(139, 92, 246, 0.7)',  // Violet (Primary)
+          'rgba(99, 102, 241, 0.7)',  // Indigo (Secondary)
+          'rgba(109, 40, 217, 0.7)',  // Dark Violet (Accent Dark)
+          'rgba(245, 158, 11, 0.7)'   // Amber (Yellow-ish accent)
+        ];
+
+        const borderColors = [
+          'rgba(139, 92, 246, 1)',
+          'rgba(99, 102, 241, 1)',
+          'rgba(109, 40, 217, 1)',
+          'rgba(245, 158, 11, 1)'
+        ];
+
+        // Destroy old charts if they exist
+        if (barChartInstance) barChartInstance.destroy();
+        if (radarChartInstance) radarChartInstance.destroy();
+
+        // Bar Chart
+        const ctxBar = document.getElementById('barChartCanvas').getContext('2d');
+        barChartInstance = new Chart(ctxBar, {
+          type: 'bar',
+          data: {
+            labels: labels,
+            datasets: [{
+              label: 'Persentase Kualitas (%)',
+              data: values,
+              backgroundColor: bgColors,
+              borderColor: borderColors,
+              borderWidth: 1.5,
+              borderRadius: 6,
+              barThickness: 32
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: function(context) { return ` ${context.raw}%`; }
+                }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                max: 100,
+                ticks: {
+                  callback: function(value) { return value + '%'; }
+                },
+                grid: { color: '#f5f3ff' }
+              },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+
+        // Radar Chart
+        const ctxRadar = document.getElementById('radarChartCanvas').getContext('2d');
+        radarChartInstance = new Chart(ctxRadar, {
+          type: 'radar',
+          data: {
+            labels: labels,
+            datasets: [{
+              label: 'Profil Kualitas CISePOS (%)',
+              data: values,
+              backgroundColor: 'rgba(139, 92, 246, 0.15)', // Lilac transparent
+              borderColor: 'rgba(139, 92, 246, 1)', // Violet-500
+              borderWidth: 2,
+              pointBackgroundColor: borderColors,
+              pointBorderColor: '#fff',
+              pointHoverBackgroundColor: '#fff',
+              pointHoverBorderColor: borderColors,
+              pointRadius: 4,
+              pointHoverRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: function(context) { return ` ${context.raw}%`; }
+                }
+              }
+            },
+            scales: {
+              r: {
+                angleLines: { display: true, color: '#f3e8ff' },
+                suggestedMin: 0,
+                suggestedMax: 100,
+                ticks: {
+                  stepSize: 20,
+                  callback: function(value) { return value + '%'; },
+                  backdropColor: 'transparent'
+                },
+                grid: { color: '#f3e8ff' },
+                pointLabels: {
+                  font: { family: 'Poppins', size: 11, weight: '600' },
+                  color: '#1e1b4b'
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // Initial progress calculation
+      updateProgressBar();
+    });
+  </script>
+</body>
+</html>
